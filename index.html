@@ -12,7 +12,6 @@
       --text: #111827;
       --muted: #6b7280;
       --primary: #0f4c81;
-      --accent: #00bfff;
     }
 
     * { box-sizing: border-box; }
@@ -47,7 +46,6 @@
       margin-bottom: 16px;
     }
 
-    /* Tarjeta del Método de Pago */
     .card-metodo {
       background: #fff;
       padding: 24px;
@@ -57,7 +55,6 @@
       text-align: center;
     }
 
-    /* Logo Bre-B */
     .logo-breb-container {
       display: flex;
       align-items: center;
@@ -103,6 +100,24 @@
       font-size: 13px;
     }
 
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .link-btn {
+      background: none;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
     .option-list {
       display: flex;
       flex-direction: column;
@@ -120,11 +135,6 @@
       cursor: pointer;
       text-align: left;
       width: 100%;
-    }
-
-    .option-item.active {
-      border-color: var(--primary);
-      background: #f0f7ff;
     }
 
     .badge {
@@ -234,6 +244,7 @@
       font-weight: 900;
       letter-spacing: 2px;
       margin-top: 6px;
+      word-break: break-all;
     }
 
     .qr-box {
@@ -263,23 +274,41 @@
       <span class="muted">COP</span>
     </div>
 
-    <!-- Paso 0: Datos iniciales del cliente -->
+    <!-- Paso 0: Datos iniciales, monto y llave editables -->
     <section id="vista-datos" class="card">
-      <div class="muted">Monto a pagar</div>
-      <div class="monto">\$147,000</div>
+      <div class="muted">Configuración del cobro</div>
+      <div class="monto" id="preview-monto">\$147,000</div>
+
       <div class="field">
         <label for="nombre-cliente">Nombres y apellidos del cliente</label>
         <input id="nombre-cliente" type="text" placeholder="Ej. Laura Gómez" required />
       </div>
+
+      <div class="field">
+        <label for="monto-cobro">Monto (COP)</label>
+        <input id="monto-cobro" type="number" min="1" step="1" value="147000" required />
+      </div>
+
+      <div class="field">
+        <label for="llave-pago">Llave de pago (PSE / Bre-B)</label>
+        <input id="llave-pago" type="text" value="0093378214" required />
+      </div>
+
       <button class="btn" id="btn-continuar-metodos">Continuar a métodos de pago</button>
     </section>
 
     <!-- Paso 1: Selección de método -->
     <section id="vista-metodos" class="hidden">
       <div class="card">
-        <div class="muted">Monto</div>
-        <div class="monto">\$147,000</div>
+        <div class="row-between">
+          <div>
+            <div class="muted">Monto</div>
+            <div class="monto" id="resumen-monto">\$147,000</div>
+          </div>
+          <button class="link-btn" data-back="vista-datos">Editar monto / llave</button>
+        </div>
         <div class="muted">Cliente: <strong id="resumen-cliente"></strong></div>
+        <div class="muted">Llave activa: <strong id="resumen-llave">0093378214</strong></div>
       </div>
 
       <div class="card">
@@ -360,8 +389,34 @@
         />
         <span class="logo-breb-texto">Bre-B</span>
       </div>
-      <div class="titulo-llave-unica">Banco seleccionado: <span id="banco-elegido-texto"></span></div>
+      <div class="titulo-llave-unica">
+        Banco: <span id="banco-elegido-texto"></span> · Monto: <span id="pse-monto-texto">\$147,000</span>
+      </div>
 
       <button class="btn" id="btn-generar-llave">Generar llave de pago</button>
 
-      <div id="llave-autorizada-box" class="key-
+      <div id="llave-autorizada-box" class="key-box hidden">
+        <div style="font-weight: 800;">Llave autorizada</div>
+        <div class="key-value" id="llave-autorizada-valor">0093378214</div>
+      </div>
+
+      <button class="btn btn-secondary" data-back="vista-metodos">Volver a métodos</button>
+    </section>
+
+    <!-- Flujo NEQUI -->
+    <section id="vista-nequi" class="card hidden">
+      <h3 style="margin-top: 0;">Pago con Nequi</h3>
+      <div class="muted" style="margin-bottom: 12px;">Monto a pagar: <strong id="nequi-monto-texto">\$147,000</strong></div>
+
+      <div class="field">
+        <label>Banco</label>
+        <input type="text" value="Nequi" readonly />
+      </div>
+
+      <div class="field">
+        <label>Nombres del cliente</label>
+        <input id="nequi-nombre" type="text" readonly />
+      </div>
+
+      <div class="field">
+        <label>Tipo de identidad</label>
