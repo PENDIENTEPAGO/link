@@ -277,7 +277,7 @@
     <!-- Paso 0: Datos iniciales, monto y llave editables -->
     <section id="vista-datos" class="card">
       <div class="muted">Configuración del cobro</div>
-      <div class="monto" id="preview-monto">\$147,000</div>
+      <div class="monto" id="preview-monto">$147,000</div>
 
       <div class="field">
         <label for="nombre-cliente">Nombres y apellidos del cliente</label>
@@ -303,7 +303,7 @@
         <div class="row-between">
           <div>
             <div class="muted">Monto</div>
-            <div class="monto" id="resumen-monto">\$147,000</div>
+            <div class="monto" id="resumen-monto">$147,000</div>
           </div>
           <button class="link-btn" data-back="vista-datos">Editar monto / llave</button>
         </div>
@@ -340,7 +340,7 @@
 
           <button class="option-item" data-method="efecty">
             <span class="option-left">
-              <span class="badge badge-efecty">\$</span>
+              <span class="badge badge-efecty">$</span>
               <span><strong>EFECTY</strong><br><span class="muted">Pago en efectivo</span></span>
             </span>
             <span>›</span>
@@ -390,7 +390,7 @@
         <span class="logo-breb-texto">Bre-B</span>
       </div>
       <div class="titulo-llave-unica">
-        Banco: <span id="banco-elegido-texto"></span> · Monto: <span id="pse-monto-texto">\$147,000</span>
+        Banco: <span id="banco-elegido-texto"></span> · Monto: <span id="pse-monto-texto">$147,000</span>
       </div>
 
       <button class="btn" id="btn-generar-llave">Generar llave de pago</button>
@@ -406,7 +406,7 @@
     <!-- Flujo NEQUI -->
     <section id="vista-nequi" class="card hidden">
       <h3 style="margin-top: 0;">Pago con Nequi</h3>
-      <div class="muted" style="margin-bottom: 12px;">Monto a pagar: <strong id="nequi-monto-texto">\$147,000</strong></div>
+      <div class="muted" style="margin-bottom: 12px;">Monto a pagar: <strong id="nequi-monto-texto">$147,000</strong></div>
 
       <div class="field">
         <label>Banco</label>
@@ -420,3 +420,173 @@
 
       <div class="field">
         <label>Tipo de identidad</label>
+        <input type="text" value="ID Card **********" readonly />
+      </div>
+
+      <div class="field">
+        <label for="nequi-telefono">Número de teléfono</label>
+        <div class="phone-row">
+          <span class="phone-prefix">+57</span>
+          <input id="nequi-telefono" type="tel" placeholder="3001234567" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="nequi-correo">Correo electrónico</label>
+        <input id="nequi-correo" type="email" placeholder="correo@ejemplo.com" required />
+      </div>
+
+      <button class="btn" id="btn-pagar-nequi">Pagar</button>
+      <button class="btn btn-secondary" data-back="vista-metodos">Volver</button>
+    </section>
+
+    <!-- Flujo NEQUI: espera de autorización -->
+    <section id="vista-nequi-espera" class="card hidden" style="text-align: center;">
+      <h3 style="margin-top: 0;">Autorización pendiente</h3>
+      <p style="line-height: 1.6;">
+        Favor completar el pago ingresando a su aplicación NEQUI, y autorizarlo dentro del tiempo establecido.
+        Si no llega la notificación notificar al asesor a cargo o utilice otro método de pago.
+      </p>
+      <button class="btn btn-secondary" data-back="vista-metodos">Utilizar otro método de pago</button>
+    </section>
+
+    <!-- Flujo BRE_B_QR -->
+    <section id="vista-breb" class="qr-box hidden">
+      <div class="logo-breb-container">
+        <span class="logo-breb-texto">Bre-B</span>
+        <span>|</span>
+        <strong>N</strong>
+      </div>
+      <div class="muted" style="color: #d1d5db;">
+        Escanea el código QR para pagar <strong id="breb-monto-texto">$147,000</strong>
+      </div>
+      <div class="muted" style="color: #a7f3d0; margin-top: 4px;">
+        Llave: <strong id="breb-llave-texto">0093378214</strong>
+      </div>
+      <!-- Reemplaza src con la ruta o URL de tu imagen QR -->
+      <img src="qr-breb.png" alt="Código QR Bre-B" />
+      <button class="btn btn-secondary" data-back="vista-metodos">Volver</button>
+    </section>
+
+    <!-- Flujo EFECTY -->
+    <section id="vista-efecty" class="hidden">
+      <div class="error-box">
+        <h3 style="margin-top: 0;">Error - Fuera de servicio</h3>
+        <p style="margin-bottom: 0;">Servicio no disponible</p>
+      </div>
+      <button class="btn btn-secondary" data-back="vista-metodos">Volver a métodos</button>
+    </section>
+  </div>
+
+  <script>
+    const vistas = [
+      'vista-datos',
+      'vista-metodos',
+      'vista-pse-bancos',
+      'vista-pse-llave',
+      'vista-nequi',
+      'vista-nequi-espera',
+      'vista-breb',
+      'vista-efecty'
+    ];
+
+    function mostrarVista(id) {
+      vistas.forEach(v => {
+        document.getElementById(v).classList.toggle('hidden', v !== id);
+      });
+    }
+
+    function formatCOP(valor) {
+      const num = Number(valor) || 0;
+      return '$' + num.toLocaleString('en-US', { maximumFractionDigits: 0 });
+    }
+
+    let nombreCliente = '';
+    let montoCobro = 147000;
+    let llavePago = '0093378214';
+
+    const montoInput = document.getElementById('monto-cobro');
+    montoInput.addEventListener('input', () => {
+      document.getElementById('preview-monto').textContent = formatCOP(montoInput.value);
+    });
+
+    function sincronizarResumen() {
+      const montoFmt = formatCOP(montoCobro);
+      document.getElementById('resumen-cliente').textContent = nombreCliente;
+      document.getElementById('resumen-monto').textContent = montoFmt;
+      document.getElementById('resumen-llave').textContent = llavePago;
+      document.getElementById('nequi-nombre').value = nombreCliente;
+      document.getElementById('nequi-monto-texto').textContent = montoFmt;
+      document.getElementById('pse-monto-texto').textContent = montoFmt;
+      document.getElementById('breb-monto-texto').textContent = montoFmt;
+      document.getElementById('breb-llave-texto').textContent = llavePago;
+      document.getElementById('llave-autorizada-valor').textContent = llavePago;
+    }
+
+    document.getElementById('btn-continuar-metodos').addEventListener('click', () => {
+      const nombre = document.getElementById('nombre-cliente').value.trim();
+      const monto = Number(montoInput.value);
+      const llave = document.getElementById('llave-pago').value.trim();
+
+      if (!nombre) {
+        alert('Ingresa los nombres del cliente para continuar.');
+        return;
+      }
+      if (!monto || monto <= 0) {
+        alert('Ingresa un monto válido mayor a 0.');
+        return;
+      }
+      if (!llave) {
+        alert('Ingresa una llave de pago.');
+        return;
+      }
+
+      nombreCliente = nombre;
+      montoCobro = monto;
+      llavePago = llave;
+      sincronizarResumen();
+      mostrarVista('vista-metodos');
+    });
+
+    document.querySelectorAll('.option-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const method = btn.dataset.method;
+        if (method === 'pse') mostrarVista('vista-pse-bancos');
+        if (method === 'nequi') mostrarVista('vista-nequi');
+        if (method === 'breb') mostrarVista('vista-breb');
+        if (method === 'efecty') mostrarVista('vista-efecty');
+      });
+    });
+
+    document.getElementById('btn-ir-llave').addEventListener('click', () => {
+      const banco = document.getElementById('banco-pse').value;
+      if (!banco) {
+        alert('Selecciona un banco.');
+        return;
+      }
+      document.getElementById('banco-elegido-texto').textContent = banco;
+      document.getElementById('llave-autorizada-box').classList.add('hidden');
+      mostrarVista('vista-pse-llave');
+    });
+
+    document.getElementById('btn-generar-llave').addEventListener('click', () => {
+      document.getElementById('llave-autorizada-valor').textContent = llavePago;
+      document.getElementById('llave-autorizada-box').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-pagar-nequi').addEventListener('click', () => {
+      const tel = document.getElementById('nequi-telefono').value.trim();
+      const mail = document.getElementById('nequi-correo').value.trim();
+      if (!tel || !mail) {
+        alert('Completa el número de teléfono y el correo electrónico.');
+        return;
+      }
+      mostrarVista('vista-nequi-espera');
+    });
+
+    document.querySelectorAll('[data-back]').forEach(btn => {
+      btn.addEventListener('click', () => mostrarVista(btn.dataset.back));
+    });
+  </script>
+</body>
+</html>
