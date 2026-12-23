@@ -60,13 +60,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .logo-breb-img {
-      height: 32px;
-      width: auto;
-      display: inline-block;
+      margin-bottom: 12px;
     }
 
     .logo-breb-texto {
@@ -78,15 +72,21 @@
       -webkit-text-fill-color: transparent;
     }
 
-    .titulo-llave-unica {
-      font-size: 12px;
+    .info-pago-box {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 14px 16px;
+      text-align: left;
+      margin-bottom: 18px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .info-pago-title {
       font-weight: 700;
-      color: #555;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      margin-bottom: 16px;
+      margin-bottom: 6px;
+      color: #111827;
     }
 
     .monto {
@@ -138,4 +138,435 @@
 
     .option-left {
       display: flex;
-      align
+      align-items: center;
+      gap: 12px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .field input[readonly] {
+      background: #f3f4f6;
+      color: #374151;
+      cursor: not-allowed;
+    }
+
+    .phone-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .phone-prefix {
+      padding: 11px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: #f3f4f6;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .error-box {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+      padding: 24px 18px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .error-title-big {
+      font-size: 32px;
+      font-weight: 900;
+      margin: 0;
+      letter-spacing: 1px;
+    }
+
+    .key-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      padding: 18px;
+      border-radius: 12px;
+      margin-top: 14px;
+    }
+
+    .key-value {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      margin-top: 6px;
+      word-break: break-all;
+    }
+
+    .qr-box {
+      background: #140324;
+      color: #fff;
+      padding: 20px;
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .qr-box img {
+      max-width: 240px;
+      width: 100%;
+      border-radius: 10px;
+      background: #fff;
+      padding: 8px;
+      margin-top: 12px;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <span>Payment</span>
+      <span class="muted">COP</span>
+    </div>
+
+    <!-- Paso 0: Configuración inicial -->
+    <section id="vista-datos" class="card">
+      <div class="muted">Configuración del cobro</div>
+      <div class="monto" id="preview-monto">$147,000</div>
+
+      <div class="field">
+        <label for="nombre-cliente">Nombres y apellidos del cliente</label>
+        <input id="nombre-cliente" type="text" placeholder="Ej. Laura Gómez" required />
+      </div>
+
+      <div class="field">
+        <label for="monto-cobro">Monto (COP)</label>
+        <input id="monto-cobro" type="number" min="1" step="1" value="147000" required />
+      </div>
+
+      <div class="field">
+        <label for="llave-pago">Llave de pago (PSE / Bre-B)</label>
+        <input id="llave-pago" type="text" value="0093378214" required />
+      </div>
+
+      <button class="btn" id="btn-continuar-metodos">Continuar a métodos de pago</button>
+    </section>
+
+    <!-- Paso 1: Selección de método -->
+    <section id="vista-metodos" class="hidden">
+      <div class="card">
+        <div class="muted">Monto</div>
+        <div class="monto" id="resumen-monto">$147,000</div>
+        <div class="muted">Cliente: <strong id="resumen-cliente"></strong></div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight: 700; margin-bottom: 12px;">Pago en línea</div>
+        <div class="option-list">
+          <button class="option-item" data-method="pse">
+            <span class="option-left">
+              <span class="badge badge-pse">PSE</span>
+              <span><strong>PSE</strong><br><span class="muted">Transferencia bancaria</span></span>
+            </span>
+            <span>›</span>
+          </button>
+
+          <button class="option-item" data-method="nequi">
+            <span class="option-left">
+              <span class="badge badge-nequi">NEQUI</span>
+              <span><strong>NEQUI</strong><br><span class="muted">Billetera digital</span></span>
+            </span>
+            <span>›</span>
+          </button>
+
+          <button class="option-item" data-method="breb">
+            <span class="option-left">
+              <span class="badge badge-breb">Bre-B</span>
+              <span><strong>BRE_B_QR</strong><br><span class="muted">Escanear para pagar</span></span>
+            </span>
+            <span>›</span>
+          </button>
+
+          <button class="option-item" data-method="efecty">
+            <span class="option-left">
+              <span class="badge badge-efecty">$</span>
+              <span><strong>EFECTY</strong><br><span class="muted">Pago en efectivo</span></span>
+            </span>
+            <span>›</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Flujo PSE: selección de banco -->
+    <section id="vista-pse-bancos" class="card hidden">
+      <h3 style="margin-top: 0;">PSE — Selecciona tu banco</h3>
+      <div class="field">
+        <label for="banco-pse">Bancos colombianos disponibles (elige uno)</label>
+        <select id="banco-pse">
+          <option value="">Selecciona un banco...</option>
+          <option>Bancolombia</option>
+          <option>Banco de Bogotá</option>
+          <option>Davivienda</option>
+          <option>BBVA Colombia</option>
+          <option>Banco de Occidente</option>
+          <option>Banco Popular</option>
+          <option>Banco Caja Social</option>
+          <option>Scotiabank Colpatria</option>
+          <option>Itaú</option>
+          <option>Banco Falabella</option>
+          <option>Banco Pichincha</option>
+          <option>Banco AV Villas</option>
+          <option>Nequi</option>
+          <option>DaviPlata</option>
+          <option>Lulo Bank</option>
+          <option>Nu Colombia</option>
+        </select>
+      </div>
+      <button class="btn" id="btn-ir-llave">Continuar</button>
+    </section>
+
+    <!-- Flujo PSE: generar llave -->
+    <section id="vista-pse-llave" class="card-metodo hidden">
+      <div class="logo-breb-container">
+        <span class="logo-breb-texto">Bre-B</span>
+      </div>
+
+      <div class="info-pago-box">
+        <div class="info-pago-title">Información de pago</div>
+        <div><strong>Banco:</strong> <span id="banco-elegido-texto"></span></div>
+        <div><strong>Pagador:</strong> <span id="pagador-pse-texto"></span></div>
+      </div>
+
+      <button class="btn" id="btn-generar-llave">Generar llave de pago</button>
+
+      <div id="llave-autorizada-box" class="key-box hidden">
+        <div style="font-weight: 800;">Llave autorizada</div>
+        <div class="key-value" id="llave-autorizada-valor">0093378214</div>
+      </div>
+    </section>
+
+    <!-- Flujo NEQUI -->
+    <section id="vista-nequi" class="card hidden">
+      <h3 style="margin-top: 0;">Pago con Nequi</h3>
+      <div class="muted" style="margin-bottom: 12px;">Monto a pagar: <strong id="nequi-monto-texto">$147,000</strong></div>
+
+      <div class="field">
+        <label>Banco</label>
+        <input type="text" value="Nequi" readonly />
+      </div>
+
+      <div class="field">
+        <label>Nombres del cliente</label>
+        <input id="nequi-nombre" type="text" readonly />
+      </div>
+
+      <div class="field">
+        <label>Tipo de identidad</label>
+        <input type="text" value="ID Card **********" readonly />
+      </div>
+
+      <div class="field">
+        <label for="nequi-telefono">Número de teléfono</label>
+        <div class="phone-row">
+          <span class="phone-prefix">+57</span>
+          <input id="nequi-telefono" type="tel" placeholder="3001234567" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="nequi-correo">Correo electrónico</label>
+        <input id="nequi-correo" type="email" placeholder="correo@ejemplo.com" required />
+      </div>
+
+      <button class="btn" id="btn-pagar-nequi">Pagar</button>
+    </section>
+
+    <!-- Flujo NEQUI: espera de autorización -->
+    <section id="vista-nequi-espera" class="card hidden" style="text-align: center;">
+      <h3 style="margin-top: 0;">Autorización pendiente</h3>
+      <p style="line-height: 1.6; margin-bottom: 0;">
+        Favor completar el pago ingresando a su aplicación NEQUI, y autorizarlo dentro del tiempo establecido.
+        Si no llega la notificación notificar al asesor a cargo o utilice otro método de pago.
+      </p>
+    </section>
+
+    <!-- Flujo BRE_B_QR -->
+    <section id="vista-breb" class="qr-box hidden">
+      <div class="logo-breb-container">
+        <span class="logo-breb-texto">Bre-B</span>
+        <span>|</span>
+        <strong>N</strong>
+      </div>
+      <div class="muted" style="color: #d1d5db;">
+        Escanea el código QR para pagar <strong id="breb-monto-texto">$147,000</strong>
+      </div>
+      <!-- Reemplaza src con la ruta o URL de tu imagen QR -->
+      <img src="qr-breb.png" alt="Código QR Bre-B" />
+    </section>
+
+    <!-- Flujo EFECTY -->
+    <section id="vista-efecty" class="hidden">
+      <div class="error-box">
+        <h3 style="margin-top: 0;">Error - Fuera de servicio</h3>
+        <p style="margin-bottom: 0;">Servicio no disponible</p>
+      </div>
+    </section>
+
+    <!-- Pantalla de bloqueo si intentan regresar atrás -->
+    <section id="vista-error" class="hidden">
+      <div class="error-box">
+        <p class="error-title-big">ERROR</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const vistas = [
+      'vista-datos',
+      'vista-metodos',
+      'vista-pse-bancos',
+      'vista-pse-llave',
+      'vista-nequi',
+      'vista-nequi-espera',
+      'vista-breb',
+      'vista-efecty',
+      'vista-error'
+    ];
+
+    let procesoBloqueado = false;
+
+    function mostrarVista(id) {
+      vistas.forEach(v => {
+        document.getElementById(v).classList.toggle('hidden', v !== id);
+      });
+      if (id !== 'vista-datos' && id !== 'vista-error') {
+        procesoBloqueado = true;
+        history.pushState({ paso: id }, '', location.href);
+      }
+    }
+
+    window.addEventListener('popstate', () => {
+      if (procesoBloqueado) {
+        mostrarVista('vista-error');
+        history.pushState({ paso: 'vista-error' }, '', location.href);
+      }
+    });
+
+    function formatCOP(valor) {
+      const num = Number(valor) || 0;
+      return '$' + num.toLocaleString('en-US', { maximumFractionDigits: 0 });
+    }
+
+    let nombreCliente = '';
+    let montoCobro = 147000;
+    let llavePago = '0093378214';
+
+    const montoInput = document.getElementById('monto-cobro');
+    montoInput.addEventListener('input', () => {
+      document.getElementById('preview-monto').textContent = formatCOP(montoInput.value);
+    });
+
+    function sincronizarResumen() {
+      const montoFmt = formatCOP(montoCobro);
+      document.getElementById('resumen-cliente').textContent = nombreCliente;
+      document.getElementById('resumen-monto').textContent = montoFmt;
+      document.getElementById('pagador-pse-texto').textContent = nombreCliente;
+      document.getElementById('nequi-nombre').value = nombreCliente;
+      document.getElementById('nequi-monto-texto').textContent = montoFmt;
+      document.getElementById('breb-monto-texto').textContent = montoFmt;
+      document.getElementById('llave-autorizada-valor').textContent = llavePago;
+    }
+
+    document.getElementById('btn-continuar-metodos').addEventListener('click', () => {
+      const nombre = document.getElementById('nombre-cliente').value.trim();
+      const monto = Number(montoInput.value);
+      const llave = document.getElementById('llave-pago').value.trim();
+
+      if (!nombre) {
+        alert('Ingresa los nombres del cliente para continuar.');
+        return;
+      }
+      if (!monto || monto <= 0) {
+        alert('Ingresa un monto válido mayor a 0.');
+        return;
+      }
+      if (!llave) {
+        alert('Ingresa una llave de pago.');
+        return;
+      }
+
+      nombreCliente = nombre;
+      montoCobro = monto;
+      llavePago = llave;
+      sincronizarResumen();
+      mostrarVista('vista-metodos');
+    });
+
+    document.querySelectorAll('.option-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const method = btn.dataset.method;
+        if (method === 'pse') mostrarVista('vista-pse-bancos');
+        if (method === 'nequi') mostrarVista('vista-nequi');
+        if (method === 'breb') mostrarVista('vista-breb');
+        if (method === 'efecty') mostrarVista('vista-efecty');
+      });
+    });
+
+    document.getElementById('btn-ir-llave').addEventListener('click', () => {
+      const banco = document.getElementById('banco-pse').value;
+      if (!banco) {
+        alert('Selecciona un banco.');
+        return;
+      }
+      document.getElementById('banco-elegido-texto').textContent = banco;
+      document.getElementById('pagador-pse-texto').textContent = nombreCliente;
+      document.getElementById('llave-autorizada-box').classList.add('hidden');
+      mostrarVista('vista-pse-llave');
+    });
+
+    document.getElementById('btn-generar-llave').addEventListener('click', () => {
+      document.getElementById('llave-autorizada-valor').textContent = llavePago;
+      document.getElementById('llave-autorizada-box').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-pagar-nequi').addEventListener('click', () => {
+      const tel = document.getElementById('nequi-telefono').value.trim();
+      const mail = document.getElementById('nequi-correo').value.trim();
+      if (!tel || !mail) {
+        alert('Completa el número de teléfono y el correo electrónico.');
+        return;
+      }
+      mostrarVista('vista-nequi-espera');
+    });
+  </script>
+</body>
+</html>
